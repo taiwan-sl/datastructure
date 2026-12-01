@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tree Data Structure - Interactive Learning Game</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+  color: #e0e0e0;
+  min-height: 100vh;
+}
+.header {
+  text-align: center;
+  padding: 20px;
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(10px);
+  border-bottom: 2px solid #4ecdc4;
+}
+.header h1 {
+  font-size: 2em;
+  background: linear-gradient(90deg, #4ecdc4, #a8edea, #4ecdc4);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-size: 200% auto;
+  animation: shimmer 3s linear infinite;
+}
+@keyframes shimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+.main-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.tree-area {
+  flex: 1;
+  min-width: 600px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 15px;
+  padding: 20px;
+  position: relative;
+}
+canvas {
+  width: 100%;
+  height: 500px;
+  border-radius: 10px;
+  background: rgba(0,0,0,0.3);
+}
+.info-panel {
+  flex: 1;
+  min-width: 300px;
+}
+.terminology-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 0;
+}
+.term-card {
+  background: rgba(255,255,255,0.08);
+  border: 2px solid transparent;
+  border-radius: 12px;
+  padding: 15px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 150px;
+}
+.term-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 20px rgba(78,205,196,0.3);
+}
+.term-card.active {
+  border-color: #4ecdc4;
+  background: rgba(78,205,196,0.15);
+}
+.term-card h3 {
+  color: #4ecdc4;
+  margin-bottom: 8px;
+  font-size: 1.1em;
+}
+.term-card p {
+  font-size: 0.85em;
+  line-height: 1.4;
+  color: #b0b0b0;
+}
+.highlight-section {
+  background: rgba(255,255,255,0.08);
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 20px;
+}
+.highlight-section h2 {
+  color: #4ecdc4;
+  margin-bottom: 15px;
+  font-size: 1.3em;
+}
+.highlight-content {
+  line-height: 1.6;
+}
+.highlight-content strong {
+  color: #a8edea;
+}
+.example-tree {
+  background: rgba(255,255,255,0.08);
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 20px;
+}
+.example-tree h2 {
+  color: #4ecdc4;
+  margin-bottom: 15px;
+}
+.node-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9em;
+}
+.legend-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+.btn {
+  background: rgba(78,205,196,0.2);
+  border: 2px solid #4ecdc4;
+  color: #e0e0e0;
+  padding: 10px 20px;
+  border-radius: 25px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 0.9em;
+}
+.btn:hover {
+  background: rgba(78,205,196,0.4);
+  transform: translateY(-2px);
+}
+.btn.active {
+  background: #4ecdc4;
+  color: #0f0c29;
+}
+</style>
+</head>
+<body>
+<div class="header">
+<h1>🌳 Tree Data Structure - Interactive Learning</h1>
+<p>Explore tree terminology by clicking on terms and nodes</p>
+</div>
+
+<div class="main-container">
+<div class="tree-area">
+<canvas id="treeCanvas"></canvas>
+<div class="controls">
+<button class="btn active" onclick="resetHighlight()">Reset</button>
+<button class="btn" onclick="showExampleTree()">Example Tree</button>
+<button class="btn" onclick="toggleLabels()">Toggle Labels</button>
+<button class="btn" onclick="animateTree()">Animate Build</button>
+</div>
+</div>
+
+<div class="info-panel">
+<div>
+<h2 style="color: #4ecdc4; margin-bottom: 15px;">Tree Terminology</h2>
+<div class="terminology-list">
+<div class="term-card" data-term="root">
+<h3>🌳 Root</h3>
+<p>The topmost node in the tree. It has no parent.</p>
+</div>
+<div class="term-card" data-term="subtree">
+<h3>🌿 Subtree</h3>
+<p>A portion of the tree consisting of a node and all its descendants.</p>
+</div>
+<div class="term-card" data-term="degree">
+<h3>📏 Degree</h3>
+<p>The number of children a node has. The tree's degree is the max degree.</p>
+</div>
+<div class="term-card" data-term="leaf">
+<h3>🍃 Leaf</h3>
+<p>A node with no children (terminal node).</p>
+</div>
+<div class="term-card" data-term="children">
+<h3>👶 Children</h3>
+<p>The immediate descendants of a node.</p>
+</div>
+<div class="term-card" data-term="siblings">
+<h3>👨‍👩‍👧‍👦 Siblings</h3>
+<p>Nodes that share the same parent.</p>
+</div>
+<div class="term-card" data-term="parent">
+<h3>👤 Parent</h3>
+<p>The direct predecessor of a node.</p>
+</div>
+<div class="term-card" data-term="levels">
+<h3>📊 Levels</h3>
+<p>The depth of nodes. Root is level 0, children are level 1, etc.</p>
+</div>
+<div class="term-card" data-term="ancestor">
+<h3>👑 Ancestor</h3>
+<p>All predecessors along the path from root to a node.</p>
+</div>
+</div>
+</div>
+
+<div class="highlight-section" id="highlightSection">
+<h2>🔍 Selected Term Details</h2>
+<div class="highlight-content" id="highlightContent">
+<p>Select a terminology from the list above to see detailed explanation.</p>
+</div>
+</div>
+
+<div class="example-tree">
+<h2>📋 Example Tree</h2>
+<p>Here's a sample tree we use for demonstration:</p>
+<pre style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; margin-top: 10px; font-size: 0.9em; line-height: 1.4; overflow-x: auto;">
+        A (Root)
+       / | \
+      B  C  D
+     / \ |  | \
+    E   F G  H  I
+   / \     |  / \
+  J   K    L  M  N
+</pre>
+<div class="node-legend">
+<div class="legend-item">
+<div class="legend-dot" style="background: #ff6b6b;"></div>
+<span>Root</span>
+</div>
+<div class="legend-item">
+<div class="legend-dot" style="background: #4ecdc4;"></div>
+<span>Parent nodes</span>
+</div>
+<div class="legend-item">
+<div class="legend-dot" style="background: #ffe66d;"></div>
+<span>Leaf nodes</span>
+</div>
+<div class="legend-item">
+<div class="legend-dot" style="background: #a8edea;"></div>
+<span>Selected/Highlighted</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+// Tree structure
+const treeNodes = [
+  { id: 'A', x: 400, y: 50, label: 'A', level: 0 },
+  { id: 'B', x: 250, y: 150, label: 'B', level: 1 },
+  { id: 'C', x: 400, y: 150, label: 'C', level: 1 },
+  { id: 'D', x: 550, y: 150, label: 'D', level: 1 },
+  { id: 'E', x: 150, y: 250, label: 'E', level: 2 },
+  { id: 'F', x: 350, y: 250, label: 'F', level: 2 },
+  { id: 'G', x: 450, y: 250, label: 'G', level: 2 },
+  { id: 'H', x: 600, y: 250, label: 'H', level: 2 },
+  { id: 'I', x: 700, y: 250, label: 'I', level: 2 },
+  { id: 'J', x: 100, y: 350, label: 'J', level: 3 },
+  { id: 'K', x: 200, y: 350, label: 'K', level: 3 },
+  { id: 'L', x: 500, y: 350, label: 'L', level: 3 },
+  { id: 'M', x: 580, y: 350, label: 'M', level: 3 },
+  { id: 'N', x: 680, y: 350, label: 'N', level: 3 }
+];
+
+const edges = [
+  { from: 'A', to: 'B' }, { from: 'A', to: 'C' }, { from: 'A', to: 'D' },
+  { from: 'B', to: 'E' }, { from: 'B', to: 'F' }, { from: 'C', to: 'G' },
+  { from: 'D', to: 'H' }, { from: 'D', to: 'I' },
+  { from: 'E', to: 'J' }, { from: 'E', to: 'K' }, { from: 'G', to: 'L' },
+  { from: 'H', to: 'M' }, { from: 'H', to: 'N' }
+];
+
+const termDetails = {
+  root: {
+    title: "🌳 Root",
+    description: "The root node is the topmost node in a tree structure. It serves as the starting point of the tree and has no parent node. In our example, <strong>Node A</strong> is the root.",
+    example: "Node A is the root of our tree. All other nodes are descendants of the root."
+  },
+  subtree: {
+    title: "🌿 Subtree",
+    description: "A subtree is a portion of the tree that consists of any node and all of its descendants. It forms a complete smaller tree within the larger tree.",
+    example: "For example, the subtree rooted at node B includes nodes B, E, F, J, and K."
+  },
+  degree: {
+    title: "📏 Degree",
+    description: "The degree of a node is the number of children it has. The degree of a tree is the maximum degree of all nodes. A node with degree 0 is a leaf.",
+    example: "Node A has degree 3 (children: B, C, D). Node B has degree 2. Node J has degree 0 (leaf)."
+  },
+  leaf: {
+    title: "🍃 Leaf",
+    description: "A leaf node is a node that has no children (also called a terminal node). Leaves are at the bottom of the tree.",
+    example: "Nodes J, K, F, L, M, N are leaf nodes in our example tree."
+  },
+  children: {
+    title: "👶 Children",
+    description: "Children are the immediate descendants of a node. If a node has children, those children are one level below the parent.",
+    example: "Children of node A are B, C, and D. Children of node B are E and F."
+  },
+  siblings: {
+    title: "👨‍👩‍👧‍👦 Siblings",
+    description: "Siblings are nodes that share the same parent. They are at the same level and connected to the same parent node.",
+    example: "B, C, and D are siblings (all children of A). J and K are siblings (both children of E)."
+  },
+  parent: {
+    title: "👤 Parent",
+    description: "The parent of a node is the node that is directly above it in the hierarchy. Every node except the root has exactly one parent.",
+    example: "Parent of B, C, and D is A. Parent of J and K is E."
+  },
+  levels: {
+    title: "📊 Levels",
+    description: "The level of a node represents its depth in the tree. The root is at level 0, its children are at level 1, and so on. The height is the max level + 1.",
+    example: "Level 0: A. Level 1: B, C, D. Level 2: E, F, G, H, I. Level 3: J, K, L, M, N."
+  },
+  ancestor: {
+    title: "👑 Ancestor",
+    description: "An ancestor of a node is any node that appears above it in the tree hierarchy (including the root). It's the path from root to the node.",
+    example: "Ancestors of J: A, B, E. Ancestors of M: A, D, H."
+  }
+};
+
+let currentTerm = null;
+let showLabels = true;
+let selectedNode = null;
+let animationProgress = 0;
+let isAnimating = false;
+
+const canvas = document.getElementById('treeCanvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+}
+
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function drawTree(highlightedNodes = [], highlightedEdges = [], highlightType = null) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  
+  // Draw edges first
+  edges.forEach(edge => {
+    const fromNode = treeNodes.find(n => n.id === edge.from);
+    const toNode = treeNodes.find(n => n.id === edge.to);
+    
+    ctx.beginPath();
+    ctx.moveTo(fromNode.x, fromNode.y);
+    ctx.lineTo(toNode.x, toNode.y);
+    
+    if (highlightedEdges.includes(`${edge.from}-${edge.to}`) || highlightedEdges.includes(`${edge.to}-${edge.from}`)) {
+      ctx.strokeStyle = '#4ecdc4';
+      ctx.lineWidth = 3;
+    } else {
+      ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+      ctx.lineWidth = 1.5;
+    }
+    ctx.stroke();
+  });
+
+  // Draw nodes
+  treeNodes.forEach(node => {
+    const isHighlighted = highlightedNodes.includes(node.id);
+    const isRoot = node.id === 'A';
+    const isLeaf = !edges.some(e => e.from === node.id);
+    
+    ctx.beginPath();
+    ctx.arc(node.x, node.y, 25, 0, Math.PI * 2);
+    
+    if (isRoot) {
+      ctx.fillStyle = isHighlighted ? '#a8edea' : '#ff6b6b';
+    } else if (isLeaf) {
+      ctx.fillStyle = isHighlighted ? '#a8edea' : '#ffe66d';
+    } else {
+      ctx.fillStyle = isHighlighted ? '#a8edea' : '#4ecdc4';
+    }
+    
+    if (isHighlighted) {
+      ctx.shadowColor = '#4ecdc4';
+      ctx.shadowBlur = 15;
+    }
+    
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    
+    ctx.strokeStyle = '#0f0c29';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    
+    // Node label
+    if (showLabels) {
+      ctx.fillStyle = '#0f0c29';
+      ctx.font = 'bold 16px Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(node.label, node.x, node.y);
+      
+      // Level label
+      ctx.font = '10px Arial';
+      ctx.fillStyle = '#b0b0b0';
+      ctx.fillText(`L${node.level}`, node.x, node.y + 40);
+    }
+    
+    // Highlight specific nodes based on current term
+    if (currentTerm && node.id === 'A' && currentTerm === 'root') {
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, 30, 0, Math.PI * 2);
+      ctx.strokeStyle = '#ff6b6b';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+    
+    if (currentTerm === 'leaf' && isLeaf) {
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, 30, 0, Math.PI * 2);
+      ctx.strokeStyle = '#ffe66d';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+    
+    if (currentTerm === 'levels' && node.level % 2 === 1) {
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, 30, 0, Math.PI * 2);
+      ctx.strokeStyle = '#a8edea';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+  });
+  
+  // Draw level indicators
+  if (currentTerm === 'levels' || selectedNode) {
+    const levelGroups = {};
+    treeNodes.forEach(node => {
+      if (!levelGroups[node.level]) levelGroups[node.level] = [];
+      levelGroups[node.level].push(node);
+    });
+    
+    Object.keys(levelGroups).forEach(level => {
+      const group = levelGroups[level];
+      const avgX = group.reduce((sum, n) => sum + n.x, 0) / group.length;
+      ctx.fillStyle = '#4ecdc4';
+      ctx.font = '12px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText(`Level ${level}`, avgX, group[0].y + 60);
+    });
+  }
+}
+
+// Term card click handlers
+document.querySelectorAll('.term-card').forEach(card => {
+  card.addEventListener('click', function() {
+    const term = this.dataset.term;
+    resetHighlight();
+    this.classList.add('active');
+    currentTerm = term;
+    
+    const details = termDetails[term];
+    document.getElementById('highlightContent').innerHTML = `
+      <h3>${details.title}</h3>
+      <p>${details.description}</p>
+      <p><strong>Example:</strong> ${details.example}</p>
+    `;
+    
+    let nodesToHighlight = [];
+    let edgesToHighlight = [];
+    
+    switch(term) {
+      case 'root':
+        nodesToHighlight.push('A');
+        break;
+      case 'subtree':
+        nodesToHighlight.push('B', 'E', 'F', 'J', 'K');
+        edgesToHighlight.push('B-E', 'B-F', 'E-J', 'E-K');
+        break;
+      case 'degree':
+        nodesToHighlight.push('A');
+        edgesToHighlight.push('A-B', 'A-C', 'A-D');
+        break;
+      case 'leaf':
+        nodesToHighlight.push('J', 'K', 'F', 'L', 'M', 'N');
+        break;
+      case 'children':
+        nodesToHighlight.push('B', 'C', 'D');
+        edgesToHighlight.push('A-B', 'A-C', 'A-D');
+        break;
+      case 'siblings':
+        nodesToHighlight.push('J', 'K');
+        break;
+      case 'parent':
+        nodesToHighlight.push('B');
+        edgesToHighlight.push('A-B');
+        break;
+      case 'levels':
+        nodesToHighlight.push('A', 'B', 'C', 'D');
+        break;
+      case 'ancestor':
+        nodesToHighlight.push('A', 'B', 'E');
+        edgesToHighlight.push('A-B', 'B-E');
+        break;
+    }
+    
+    drawTree(nodesToHighlight, edgesToHighlight, term);
+  });
+});
+
+function resetHighlight() {
+  currentTerm = null;
+  selectedNode = null;
+  document.querySelectorAll('.term-card').forEach(card => card.classList.remove('active'));
+  drawTree();
+}
+
+function showExampleTree() {
+  resetHighlight();
+  const nodes = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N'];
+  drawTree(nodes, []);
+}
+
+function toggleLabels() {
+  showLabels = !showLabels;
+  drawTree();
+}
+
+function animateTree() {
+  if (isAnimating) return;
+  isAnimating = true;
+  animationProgress = 0;
+  
+  const interval = setInterval(() => {
+    animationProgress += 0.05;
+    const nodesToShow = treeNodes.filter(n => {
+      if (n.level === 0) return true;
+      if (n.level === 1 && animationProgress >= 0.3) return true;
+      if (n.level === 2 && animationProgress >= 0.6) return true;
+      if (n.level === 3 && animationProgress >= 0.9) return true;
+      return false;
+    });
+    
+    drawTree(nodesToShow, []);
+    
+    if (animationProgress >= 1) {
+      clearInterval(interval);
+      isAnimating = false;
+    }
+  }, 50);
+}
+
+// Initial draw
+drawTree();
+</script>
+</body>
+</html>
