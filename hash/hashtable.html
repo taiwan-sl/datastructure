@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Add values to a hash table and see how searching and collisions work.">
+  <title>Interactive Hash Table</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: #202735;
+      background: #f5f7fb;
+      --blue: #4269b2;
+      --purple: #7557b7;
+      --green: #2f8050;
+      --red: #a13e43;
+      --muted: #687386;
+      --line: #dce2ec;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+
+    header {
+      padding: 34px 22px 26px;
+      background: linear-gradient(120deg, #fff 20%, #edf3ff 100%);
+      border-bottom: 1px solid var(--line);
+    }
+    .header-inner, main { width: min(1050px, calc(100% - 36px)); margin: 0 auto; }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--purple);
+      font-size: .76rem;
+      font-weight: 750;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.45rem); }
+    .subtitle { max-width: 720px; margin: 10px 0 0; color: var(--muted); line-height: 1.6; }
+    main { padding: 24px 0 42px; }
+
+    .card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 8px 26px rgba(37, 52, 80, .045);
+    }
+    .card-heading { padding: 20px 22px 0; }
+    h2 { margin: 0; font-size: 1.08rem; }
+    .section-note { margin: 6px 0 0; color: var(--muted); font-size: .88rem; line-height: 1.5; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      padding: 18px 22px 14px;
+    }
+    .control-group { display: grid; gap: 8px; }
+    .control-group label { font-size: .84rem; font-weight: 700; }
+    .input-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    input {
+      flex: 1 1 150px;
+      min-width: 0;
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 1px solid #cbd4e2;
+      border-radius: 9px;
+      color: inherit;
+      font: inherit;
+    }
+    input:focus { outline: 3px solid #dce8ff; border-color: var(--blue); }
+    button {
+      min-height: 40px;
+      padding: 8px 13px;
+      border: 1px solid #d6deea;
+      border-radius: 9px;
+      background: #fff;
+      color: #344055;
+      cursor: pointer;
+      font: inherit;
+      font-size: .88rem;
+      font-weight: 650;
+    }
+    button:hover { background: #f2f6fc; }
+    button:focus-visible { outline: 3px solid #dce8ff; }
+    .primary { border-color: var(--blue); background: var(--blue); color: #fff; }
+    .primary:hover { background: #345995; }
+    .danger { color: var(--red); }
+
+    .status {
+      min-height: 44px;
+      margin: 0 22px 16px;
+      padding: 11px 13px;
+      border-radius: 9px;
+      background: #f4f6fa;
+      color: #536075;
+      font-size: .88rem;
+      line-height: 1.5;
+    }
+    .status[data-kind="success"] { background: #eaf6ee; color: #276c40; }
+    .status[data-kind="error"] { background: #fff0ef; color: #8c373a; }
+    .status[data-kind="info"] { background: #eef4ff; color: #345995; }
+
+    .table-heading {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      padding: 16px 22px;
+      border-top: 1px solid #edf0f5;
+    }
+    .table-count { color: var(--muted); font-size: .84rem; }
+    .bucket-list { display: grid; gap: 9px; padding: 0 22px 22px; }
+    .bucket {
+      display: grid;
+      grid-template-columns: 90px minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+      min-height: 55px;
+      padding: 9px 12px;
+      border: 1px solid #e8ecf3;
+      border-radius: 10px;
+      background: #fbfcfe;
+    }
+    .bucket.is-highlighted { border-color: #9db8f2; background: #f0f5ff; }
+    .bucket-index { color: #536075; font: 700 .84rem ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .chain { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; align-items: center; }
+    .empty { color: #929cad; font-size: .84rem; }
+    .value-chip {
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      padding: 7px 10px;
+      border: 1px solid #c9d7f3;
+      border-radius: 8px;
+      background: #fff;
+      color: #344b78;
+      font-size: .85rem;
+    }
+    .value-chip.is-match { border-color: var(--green); background: #eaf6ee; color: #276c40; font-weight: 700; }
+    .arrow { color: #929cad; font-size: .8rem; }
+    .explanation {
+      margin: 0 22px 22px;
+      padding: 13px 15px;
+      border-left: 3px solid var(--purple);
+      border-radius: 0 8px 8px 0;
+      background: #f5f1fc;
+      color: #554677;
+      font-size: .84rem;
+      line-height: 1.55;
+    }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    @media (max-width: 620px) {
+      .controls { grid-template-columns: 1fr; padding-right: 14px; padding-left: 14px; }
+      .card-heading, .table-heading { padding-right: 16px; padding-left: 16px; }
+      .status, .explanation { margin-right: 14px; margin-left: 14px; }
+      .bucket-list { padding-right: 14px; padding-left: 14px; }
+      .bucket { grid-template-columns: 62px minmax(0, 1fr); gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <p class="eyebrow">Data structure · Separate chaining</p>
+      <h1>Interactive Hash Table</h1>
+      <p class="subtitle">Add numbers or text, then search for a value and watch the hash table find its bucket.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="card" aria-labelledby="table-title">
+      <div class="card-heading">
+        <h2 id="table-title">Try it out</h2>
+        <p class="section-note">Values are stored as text, so search using the same characters you inserted.</p>
+      </div>
+
+      <div class="controls">
+        <form class="control-group" id="insertForm">
+          <label for="insertInput">Insert a value</label>
+          <div class="input-row">
+            <input id="insertInput" type="text" placeholder="e.g. 42 or apple" autocomplete="off" required>
+            <button class="primary" type="submit">Insert</button>
+          </div>
+        </form>
+        <form class="control-group" id="searchForm">
+          <label for="searchInput">Search the table</label>
+          <div class="input-row">
+            <input id="searchInput" type="text" placeholder="Enter a value to find" autocomplete="off" required>
+            <button type="submit">Search</button>
+            <button class="danger" id="removeButton" type="button">Remove</button>
+          </div>
+        </form>
+      </div>
+
+      <p class="status" id="status" role="status" aria-live="polite">Insert a value or search the empty table.</p>
+
+      <div class="table-heading">
+        <h2>Bucket array</h2>
+        <span class="table-count" id="tableCount">0 values · 8 buckets</span>
+      </div>
+      <div class="bucket-list" id="bucketList" aria-label="Hash table buckets"></div>
+      <p class="explanation"><strong>How it works:</strong> A hash function maps each value to a bucket index. If values map to the same bucket, they are kept together in a chain. Searching checks only the value's bucket.</p>
+    </section>
+  </main>
+
+  <script src="hashtable.js"></script>
+  <script>
+    "use strict";
+
+    const table = new HashTable(8);
+    const bucketList = document.getElementById("bucketList");
+    const status = document.getElementById("status");
+    let highlightedIndex = null;
+    let matchingValue = null;
+
+    function setStatus(message, kind) {
+      status.textContent = message;
+      if (kind) status.dataset.kind = kind;
+      else delete status.dataset.kind;
+    }
+
+    function render() {
+      bucketList.replaceChildren();
+
+      table.buckets.forEach((bucket, index) => {
+        const row = document.createElement("div");
+        row.className = `bucket${index === highlightedIndex ? " is-highlighted" : ""}`;
+
+        const label = document.createElement("span");
+        label.className = "bucket-index";
+        label.textContent = `Bucket ${index}`;
+        row.appendChild(label);
+
+        const chain = document.createElement("div");
+        chain.className = "chain";
+
+        if (bucket.length === 0) {
+          const empty = document.createElement("span");
+          empty.className = "empty";
+          empty.textContent = "empty";
+          chain.appendChild(empty);
+        } else {
+          bucket.forEach((value, valueIndex) => {
+            if (valueIndex > 0) {
+              const arrow = document.createElement("span");
+              arrow.className = "arrow";
+              arrow.setAttribute("aria-hidden", "true");
+              arrow.textContent = "→";
+              chain.appendChild(arrow);
+            }
+
+            const chip = document.createElement("span");
+            chip.className = `value-chip${value === matchingValue ? " is-match" : ""}`;
+            chip.textContent = value;
+            chain.appendChild(chip);
+          });
+        }
+
+        row.appendChild(chain);
+        bucketList.appendChild(row);
+      });
+
+      document.getElementById("tableCount").textContent =
+        `${table.size} ${table.size === 1 ? "value" : "values"} · ${table.buckets.length} buckets`;
+    }
+
+    document.getElementById("insertForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const input = document.getElementById("insertInput");
+      const value = input.value.trim();
+
+      if (!value) {
+        setStatus("Enter a value before inserting.", "error");
+        input.focus();
+        return;
+      }
+
+      const index = table.hash(value);
+      highlightedIndex = index;
+      matchingValue = null;
+
+      if (table.insert(value)) {
+        setStatus(`Inserted "${value}" into bucket ${index}.`, "success");
+      } else {
+        setStatus(`"${value}" is already in bucket ${index}; duplicate values are not added.`, "info");
+      }
+
+      input.value = "";
+      input.focus();
+      render();
+    });
+
+    document.getElementById("searchForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const input = document.getElementById("searchInput");
+      const value = input.value.trim();
+
+      if (!value) {
+        setStatus("Enter a value to search for.", "error");
+        input.focus();
+        return;
+      }
+
+      const result = table.search(value);
+      highlightedIndex = result ? result.index : table.hash(value);
+      matchingValue = result ? result.value : null;
+
+      if (result) {
+        setStatus(`Found "${result.value}" in bucket ${result.index}.`, "success");
+      } else {
+        setStatus(`"${value}" was not found. Checked bucket ${highlightedIndex}.`, "error");
+      }
+
+      render();
+    });
+
+    document.getElementById("removeButton").addEventListener("click", () => {
+      const input = document.getElementById("searchInput");
+      const value = input.value.trim();
+
+      if (!value) {
+        setStatus("Enter a value to remove.", "error");
+        input.focus();
+        return;
+      }
+
+      const index = table.hash(value);
+      highlightedIndex = index;
+      matchingValue = null;
+
+      if (table.remove(value)) {
+        setStatus(`Removed "${value}" from bucket ${index}.`, "success");
+      } else {
+        setStatus(`"${value}" was not found, so nothing was removed.`, "error");
+      }
+
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

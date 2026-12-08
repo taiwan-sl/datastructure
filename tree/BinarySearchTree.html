@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="An interactive illustration of binary search tree insertion based on the accompanying flowchart.">
+  <title>Binary Search Tree — Insertion Flow</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: #202735;
+      background: #f5f7fb;
+      font-synthesis: none;
+      --blue: #4269b2;
+      --blue-pale: #eef4ff;
+      --purple: #7557b7;
+      --gold: #d3a43e;
+      --green: #37945a;
+      --muted: #687386;
+      --line: #dce2ec;
+    }
+
+    * { box-sizing: border-box; }
+
+    body { margin: 0; min-width: 320px; }
+
+    header {
+      padding: 34px 22px 26px;
+      background: linear-gradient(120deg, #fff 20%, #edf3ff 100%);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .header-inner, main {
+      width: min(1120px, calc(100% - 36px));
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--purple);
+      font-size: .76rem;
+      font-weight: 750;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.45rem); }
+    .subtitle { max-width: 720px; margin: 10px 0 0; color: var(--muted); line-height: 1.6; }
+
+    main { padding: 24px 0 42px; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(270px, .85fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 8px 26px rgba(37, 52, 80, .045);
+    }
+
+    .tree-card { min-width: 0; overflow: hidden; }
+    .card-heading { padding: 20px 22px 0; }
+    h2 { margin: 0; font-size: 1.08rem; }
+    .section-note { margin: 6px 0 0; color: var(--muted); font-size: .88rem; line-height: 1.5; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      align-items: center;
+      padding: 18px 22px 12px;
+    }
+
+    .input-wrap { display: flex; gap: 8px; }
+    input {
+      width: 140px;
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 1px solid #cbd4e2;
+      border-radius: 9px;
+      color: inherit;
+      font: inherit;
+    }
+    input:focus { outline: 3px solid #dce8ff; border-color: var(--blue); }
+
+    button {
+      min-height: 40px;
+      padding: 8px 13px;
+      border: 1px solid #d6deea;
+      border-radius: 9px;
+      background: #fff;
+      color: #344055;
+      cursor: pointer;
+      font: inherit;
+      font-size: .88rem;
+      font-weight: 650;
+      transition: background .15s, transform .15s;
+    }
+    button:hover { background: #f2f6fc; }
+    button:active { transform: translateY(1px); }
+    button:focus-visible { outline: 3px solid #dce8ff; }
+    .primary { border-color: var(--blue); background: var(--blue); color: #fff; }
+    .primary:hover { background: #345995; }
+
+    .status {
+      min-height: 44px;
+      margin: 0 22px 12px;
+      padding: 11px 13px;
+      border-radius: 9px;
+      background: #f4f6fa;
+      color: #536075;
+      font-size: .88rem;
+      line-height: 1.5;
+    }
+    .status[ data-kind="success" ] { background: #eaf6ee; color: #276c40; }
+    .status[ data-kind="duplicate" ] { background: #fff5df; color: #795b1e; }
+
+    .tree-viewport {
+      min-height: 340px;
+      padding: 5px 12px 12px;
+      overflow: auto;
+      border-top: 1px solid #edf0f5;
+      background:
+        radial-gradient(circle at 1px 1px, #e8edf5 1px, transparent 0) 0 0 / 22px 22px,
+        #fbfcfe;
+    }
+    #treeSvg { display: block; min-width: 100%; margin: 0 auto; overflow: visible; }
+    .edge { stroke: #aab4c4; stroke-width: 2; }
+    .node circle { fill: var(--blue-pale); stroke: #9db8f2; stroke-width: 2; }
+    .node text { fill: #202735; font-size: 15px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+    .node.visited circle { fill: #fff5df; stroke: var(--gold); }
+    .node.inserted circle { fill: #e7f6ec; stroke: var(--green); stroke-width: 3; }
+    .empty-message { fill: #8490a2; font-size: 15px; text-anchor: middle; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 12px 22px 17px;
+      color: var(--muted);
+      font-size: .8rem;
+    }
+    .legend-item { display: inline-flex; gap: 7px; align-items: center; }
+    .dot { width: 12px; height: 12px; border: 2px solid #9db8f2; border-radius: 50%; background: var(--blue-pale); }
+    .dot.visited { border-color: var(--gold); background: #fff5df; }
+    .dot.inserted { border-color: var(--green); background: #e7f6ec; }
+
+    aside { display: grid; gap: 18px; }
+    .flow-card, .facts-card { padding: 20px; }
+    .flow-list { display: grid; gap: 9px; margin: 16px 0 0; padding: 0; list-style: none; }
+    .flow-step {
+      display: grid;
+      grid-template-columns: 27px 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 10px;
+      border: 1px solid #e8ecf3;
+      border-radius: 10px;
+      color: #556176;
+      font-size: .85rem;
+      line-height: 1.45;
+      transition: background .15s, border-color .15s;
+    }
+    .flow-step.active { border-color: #b6c8ed; background: #f0f5ff; color: #2f4d83; }
+    .step-number {
+      display: grid;
+      width: 25px;
+      height: 25px;
+      place-items: center;
+      border-radius: 50%;
+      background: #f0f2f6;
+      color: #687386;
+      font-size: .76rem;
+      font-weight: 750;
+    }
+    .flow-step.active .step-number { background: #dce8ff; color: var(--blue); }
+    .flow-step strong { display: block; margin-bottom: 2px; color: #303b4e; }
+    .flow-step.active strong { color: #2f4d83; }
+
+    .rule {
+      margin: 14px 0 0;
+      padding: 12px;
+      border-left: 3px solid var(--purple);
+      border-radius: 0 8px 8px 0;
+      background: #f5f1fc;
+      color: #554677;
+      font-size: .84rem;
+      line-height: 1.5;
+    }
+
+    .facts { display: grid; gap: 12px; margin: 15px 0 0; }
+    .fact { display: grid; grid-template-columns: 1fr auto; gap: 12px; color: var(--muted); font-size: .87rem; }
+    .fact strong { color: #303b4e; text-align: right; }
+    .traversal {
+      overflow-wrap: anywhere;
+      color: var(--blue) !important;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: .8rem;
+    }
+    .footnote { margin: 15px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+      .tree-viewport { min-height: 280px; }
+    }
+    @media (max-width: 440px) {
+      .header-inner, main { width: min(100% - 24px, 1120px); }
+      header { padding: 26px 0 22px; }
+      .controls { padding-right: 14px; padding-left: 14px; }
+      .status { margin-right: 14px; margin-left: 14px; }
+      .card-heading { padding-right: 16px; padding-left: 16px; }
+      .legend { padding-right: 16px; padding-left: 16px; }
+      input { width: 112px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <p class="eyebrow">Tree data structure · Insert flow</p>
+      <h1>Binary Search Tree</h1>
+      <p class="subtitle">Follow the flowchart as each value is compared from the root and placed in its correct position.</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="layout">
+      <section class="card tree-card" aria-labelledby="tree-title">
+        <div class="card-heading">
+          <h2 id="tree-title">Live tree</h2>
+          <p class="section-note">Smaller values go left; larger values go right. The highlighted path shows the most recent insertion.</p>
+        </div>
+        <form class="controls" id="insertForm">
+          <div class="input-wrap">
+            <label for="valueInput" class="visually-hidden">Value to insert</label>
+            <input id="valueInput" type="number" step="1" placeholder="Enter a number" required>
+            <button class="primary" type="submit">Insert value</button>
+          </div>
+          <button type="button" id="sampleButton">Load example</button>
+          <button type="button" id="resetButton">Reset</button>
+        </form>
+        <p class="status" id="status" role="status" aria-live="polite">Start with an empty tree, then insert a value.</p>
+        <div class="tree-viewport" id="treeViewport">
+          <svg id="treeSvg" role="img" aria-label="Empty binary search tree"></svg>
+        </div>
+        <div class="legend" aria-label="Tree node legend">
+          <span class="legend-item"><span class="dot"></span>Existing node</span>
+          <span class="legend-item"><span class="dot visited"></span>Compared node</span>
+          <span class="legend-item"><span class="dot inserted"></span>New node</span>
+        </div>
+      </section>
+
+      <aside>
+        <section class="card flow-card" aria-labelledby="flow-title">
+          <h2 id="flow-title">Insertion flow</h2>
+          <p class="section-note">Follow the flowchart decisions as each value is inserted.</p>
+          <ol class="flow-list" id="flowList">
+            <li class="flow-step" data-step="start"><span class="step-number">1</span><span><strong>Start</strong>Receive the value V.</span></li>
+            <li class="flow-step" data-step="empty"><span class="step-number">2</span><span><strong>Is the tree empty?</strong>If yes, make V the root.</span></li>
+            <li class="flow-step" data-step="compare"><span class="step-number">3</span><span><strong>Compare with Current</strong>Begin at the root. If V equals Current, stop (duplicate).</span></li>
+            <li class="flow-step" data-step="direction"><span class="step-number">4</span><span><strong>Choose a side</strong>If V is smaller, go left; otherwise, go right.</span></li>
+            <li class="flow-step" data-step="child"><span class="step-number">5</span><span><strong>Is that child empty?</strong>If yes, insert V there. If not, make that child Current and repeat.</span></li>
+            <li class="flow-step" data-step="end"><span class="step-number">6</span><span><strong>End</strong>The value is inserted, or an equal value was already present.</span></li>
+          </ol>
+          <p class="rule"><strong>BST ordering rule</strong><br>Every value in a node's left subtree is smaller; every value in its right subtree is larger.</p>
+        </section>
+
+        <section class="card facts-card" aria-labelledby="facts-title">
+          <h2 id="facts-title">Tree snapshot</h2>
+          <div class="facts">
+            <div class="fact"><span>Nodes</span><strong id="nodeCount">0</strong></div>
+            <div class="fact"><span>Root</span><strong id="rootValue">—</strong></div>
+            <div class="fact"><span>In-order</span><strong class="traversal" id="inorder">—</strong></div>
+          </div>
+          <p class="footnote">An in-order traversal visits a BST's values in ascending order. Insert/search take O(h), where h is the tree height.</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <style>
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+
+  <script>
+    "use strict";
+
+    const svgNamespace = "http://www.w3.org/2000/svg";
+    const svg = document.getElementById("treeSvg");
+    const status = document.getElementById("status");
+    const input = document.getElementById("valueInput");
+    const flowSteps = Array.from(document.querySelectorAll(".flow-step"));
+
+    let root = null;
+    let nodeCount = 0;
+    let lastVisited = [];
+    let lastInserted = null;
+
+    function setFlowStep(step) {
+      flowSteps.forEach((item) => item.classList.toggle("active", item.dataset.step === step));
+    }
+
+    function setStatus(message, kind) {
+      status.textContent = message;
+      if (kind) status.dataset.kind = kind;
+      else delete status.dataset.kind;
+    }
+
+    function makeSvgElement(name, attributes) {
+      const element = document.createElementNS(svgNamespace, name);
+      Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+      return element;
+    }
+
+    function insertValue(value) {
+      lastVisited = [];
+      lastInserted = null;
+      setFlowStep("start");
+
+      if (root === null) {
+        setFlowStep("empty");
+        root = { value, left: null, right: null };
+        nodeCount += 1;
+        lastInserted = root;
+        setFlowStep("end");
+        setStatus(`${value} is the first value, so it becomes the root.`, "success");
+        render();
+        return;
+      }
+
+      setFlowStep("compare");
+      let current = root;
+      while (current !== null) {
+        lastVisited.push(current);
+        if (value === current.value) {
+          setFlowStep("end");
+          setStatus(`${value} already exists. This tree keeps unique values, so nothing was inserted.`, "duplicate");
+          render();
+          return;
+        }
+
+        setFlowStep("direction");
+        const side = value < current.value ? "left" : "right";
+        const next = current[side];
+        setFlowStep("child");
+
+        if (next === null) {
+          current[side] = { value, left: null, right: null };
+          nodeCount += 1;
+          lastInserted = current[side];
+          setFlowStep("end");
+          setStatus(`${value} was inserted as the ${side} child of ${current.value}.`, "success");
+          render();
+          return;
+        }
+        current = next;
+        setFlowStep("compare");
+      }
+    }
+
+    function collectInorder(node, values) {
+      if (!node) return;
+      collectInorder(node.left, values);
+      values.push(node.value);
+      collectInorder(node.right, values);
+    }
+
+    function render() {
+      svg.replaceChildren();
+      const nodes = [];
+      const edges = [];
+      let deepestLevel = 0;
+
+      function walk(node, depth) {
+        if (!node) return;
+        deepestLevel = Math.max(deepestLevel, depth);
+        walk(node.left, depth + 1);
+        node.order = nodes.length;
+        node.depth = depth;
+        nodes.push(node);
+        if (node.left) edges.push([node, node.left]);
+        if (node.right) edges.push([node, node.right]);
+        walk(node.right, depth + 1);
+      }
+
+      walk(root, 0);
+      const spacing = 86;
+      const padding = 54;
+      const width = Math.max(620, nodes.length * spacing + padding * 2);
+      const height = Math.max(330, (deepestLevel + 1) * 92 + 90);
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      svg.setAttribute("width", width);
+      svg.setAttribute("height", height);
+      svg.setAttribute("aria-label", root ? `Binary search tree with ${nodeCount} nodes` : "Empty binary search tree");
+
+      const position = (node) => ({
+        x: padding + node.order * spacing + spacing / 2,
+        y: 48 + node.depth * 92 + 24
+      });
+
+      edges.forEach(([parent, child]) => {
+        const start = position(parent);
+        const end = position(child);
+        svg.appendChild(makeSvgElement("line", {
+          class: "edge",
+          x1: start.x,
+          y1: start.y + 22,
+          x2: end.x,
+          y2: end.y - 22
+        }));
+      });
+
+      nodes.forEach((node) => {
+        const point = position(node);
+        const group = makeSvgElement("g", {
+          class: `node${lastVisited.includes(node) ? " visited" : ""}${lastInserted === node ? " inserted" : ""}`,
+          transform: `translate(${point.x} ${point.y})`
+        });
+        group.appendChild(makeSvgElement("circle", { r: 23 }));
+        const label = makeSvgElement("text", { x: 0, y: 1 });
+        label.textContent = String(node.value);
+        group.appendChild(label);
+        svg.appendChild(group);
+      });
+
+      if (!root) {
+        const message = makeSvgElement("text", {
+          class: "empty-message",
+          x: width / 2,
+          y: height / 2
+        });
+        message.textContent = "Your tree will appear here";
+        svg.appendChild(message);
+      }
+
+      const values = [];
+      collectInorder(root, values);
+      document.getElementById("nodeCount").textContent = String(nodeCount);
+      document.getElementById("rootValue").textContent = root ? String(root.value) : "—";
+      document.getElementById("inorder").textContent = values.length ? values.join(" · ") : "—";
+    }
+
+    document.getElementById("insertForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!input.value.trim()) {
+        input.focus();
+        return;
+      }
+      const value = Number(input.value);
+      if (!Number.isSafeInteger(value)) {
+        setStatus("Enter a whole number within JavaScript's safe integer range.", "duplicate");
+        input.focus();
+        return;
+      }
+      insertValue(value);
+      input.select();
+    });
+
+    document.getElementById("sampleButton").addEventListener("click", () => {
+      root = null;
+      nodeCount = 0;
+      lastVisited = [];
+      lastInserted = null;
+      [50, 30, 70, 20, 40, 60, 80].forEach(insertValue);
+      setStatus("Example loaded: values were inserted in flowchart order: 50, 30, 70, 20, 40, 60, 80.");
+      setFlowStep(null);
+      render();
+    });
+
+    document.getElementById("resetButton").addEventListener("click", () => {
+      root = null;
+      nodeCount = 0;
+      lastVisited = [];
+      lastInserted = null;
+      setStatus("Start with an empty tree, then insert a value.");
+      setFlowStep(null);
+      render();
+      input.focus();
+    });
+
+    render();
+  </script>
+</body>
+</html>
