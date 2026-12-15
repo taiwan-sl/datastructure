@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="bubble-sort" name="氣泡排序流程圖">
+    <mxGraphModel dx="900" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- 開始 -->
+        <mxCell id="start" value="開始" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="360" y="40" width="120" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- 初始化 -->
+        <mxCell id="init" value="初始化&lt;br&gt;i = 0(回合數)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="340" y="120" width="160" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- 外層迴圈判斷 -->
+        <mxCell id="condOuter" value="i &lt; n − 1 ?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="330" y="220" width="180" height="90" as="geometry"/>
+        </mxCell>
+
+        <!-- 初始化內層 -->
+        <mxCell id="initInner" value="swapped = false&lt;br&gt;j = 0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="340" y="370" width="160" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- 內層迴圈判斷 -->
+        <mxCell id="condInner" value="j &lt; n − 1 − i ?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="330" y="470" width="180" height="90" as="geometry"/>
+        </mxCell>
+
+        <!-- 比較 -->
+        <mxCell id="condSwap" value="A[j] &gt; A[j+1] ?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="330" y="610" width="180" height="90" as="geometry"/>
+        </mxCell>
+
+        <!-- 交換 -->
+        <mxCell id="doSwap" value="交換 A[j] 與 A[j+1]&lt;br&gt;swapped = true" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="620" y="625" width="200" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- j 加 1 -->
+        <mxCell id="incJ" value="j = j + 1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="340" y="760" width="160" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- 提前結束判斷 -->
+        <mxCell id="condSorted" value="swapped = false ?&lt;br&gt;(本回合都沒交換)" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="330" y="870" width="180" height="90" as="geometry"/>
+        </mxCell>
+
+        <!-- i 加 1 -->
+        <mxCell id="incI" value="i = i + 1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="340" y="1020" width="160" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- 結束 -->
+        <mxCell id="endN" value="結束&lt;br&gt;輸出排序完成的陣列" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="620" y="1020" width="120" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- 重點提示 -->
+        <mxCell id="note" value="氣泡排序重點&#10;• 每回合把較大的數「泡沫」往後換&#10;• 第 i 回合後,尾部 i 個元素已定位&#10;• 一整回合都沒交換 → 已排序,提前結束&#10;時間複雜度:O(n²)  空間:O(1)" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="30" y="50" width="270" height="140" as="geometry"/>
+        </mxCell>
+
+        <!-- 連線 -->
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="start" target="init">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="init" target="condOuter">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="是" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontSize=13;fontStyle=1;" edge="1" parent="1" source="condOuter" target="initInner">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="否" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;entryX=1;entryY=0.5;fontSize=13;fontStyle=1;" edge="1" parent="1" source="condOuter" target="endN">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="840" y="265"/>
+              <mxPoint x="840" y="1040"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="initInner" target="condInner">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="是" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontSize=13;fontStyle=1;" edge="1" parent="1" source="condInner" target="condSwap">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="否" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;entryX=1;entryY=0.5;fontSize=13;fontStyle=1;" edge="1" parent="1" source="condInner" target="condSorted">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="560" y="515"/>
+              <mxPoint x="560" y="915"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="是" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontSize=13;fontStyle=1;" edge="1" parent="1" source="condSwap" target="doSwap">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=1;entryY=0.5;" edge="1" parent="1" source="doSwap" target="incJ">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="720" y="785"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10" value="否" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontSize=13;fontStyle=1;" edge="1" parent="1" source="condSwap" target="incJ">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e11" value="回到內層迴圈" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0;exitY=0.5;entryX=0;entryY=0.5;fontSize=12;" edge="1" parent="1" source="incJ" target="condInner">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="250" y="785"/>
+              <mxPoint x="250" y="515"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" value="是(提前結束)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;entryX=0.5;entryY=0;fontSize=13;fontStyle=1;" edge="1" parent="1" source="condSorted" target="endN">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="680" y="915"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13" value="否" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;fontSize=13;fontStyle=1;" edge="1" parent="1" source="condSorted" target="incI">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e14" value="回到外層迴圈" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0;exitY=0.5;entryX=0;entryY=0.5;fontSize=12;" edge="1" parent="1" source="incI" target="condOuter">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="120" y="1045"/>
+              <mxPoint x="120" y="265"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

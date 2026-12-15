@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bubble Sort — Interactive Practice</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; background:#f3f5f7; color:#233240; margin:0; padding:24px; }
+  .wrap { max-width:980px; margin:0 auto; }
+  h1 { font-size:30px; margin:0 0 4px; }
+  .subtitle { color:#566a7d; margin:0 0 20px; font-size:15px; }
+  .card { background:#fff; border-radius:16px; box-shadow:0 6px 24px rgba(20,30,40,.10); padding:24px; }
+  .controls { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-bottom:18px; }
+  .controls label { display:flex; align-items:center; gap:8px; font-size:14px; }
+  button { font:inherit; font-size:14px; padding:8px 16px; border-radius:8px; border:1px solid #cdd7e0; background:#eef2f6; cursor:pointer; }
+  button:hover { background:#e3e9f0; }
+  button.primary { background:#2563eb; color:#fff; border-color:#2563eb; }
+  button.primary:hover { background:#1d4ed8; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  input[type=range] { width:140px; }
+  input[type=text] { padding:6px 10px; border-radius:8px; border:1px solid #cdd7e0; font:inherit; font-size:14px; }
+  .bars { display:flex; flex-wrap:wrap; gap:10px; margin:18px 0; min-height:70px; }
+  .box { width:60px; height:60px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:19px; border-radius:12px; background:#e7ecf2; border:2px solid #e7ecf2; color:#233240; }
+  .box.compare { border-color:#f59e0b; background:#fff4e3; }
+  .box.flash { border-color:#dc2626; background:#ffe2e2; animation:pop .4s ease; }
+  .box.sorted { border-color:#16a34a; background:#e2f6e9; }
+  @keyframes pop { 0%,100% { transform:scale(1); } 50% { transform:scale(1.18); } }
+  .legend { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px; font-size:13px; }
+  .chip { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:8px; font-size:13px; }
+  .chip .dot { width:12px; height:12px; border-radius:4px; }
+  .chip.compare { background:#fff4e3; } .chip.compare .dot { background:#f59e0b; }
+  .chip.swap { background:#ffe2e2; } .chip.swap .dot { background:#dc2626; }
+  .chip.sorted { background:#e2f6e9; } .chip.sorted .dot { background:#16a34a; }
+  .explain { padding:14px 16px; border-left:4px solid #2563eb; background:#f0f4f8; border-radius:8px; font-size:15px; margin-bottom:14px; }
+  .stats { font-size:13px; color:#566a7d; margin-bottom:14px; }
+  .stepControls { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-bottom:14px; }
+  .doneBanner { padding:12px 16px; background:#e2f6e9; border:1px solid #16a34a; border-radius:10px; font-weight:600; color:#14532d; margin-bottom:14px; }
+  .how { margin-top:10px; font-size:14px; color:#435566; }
+  .how summary { font-weight:600; cursor:pointer; }
+  .how p { margin:8px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card">
+  <h1>Bubble Sort — Interactive Practice</h1>
+  <p class="subtitle">Step through the algorithm one comparison at a time, or press Run All and watch it sort itself.</p>
+  <div class="controls">
+    <label>Size <input type="range" id="sizeSlider" min="3" max="16" value="8"> <span id="sizeLabel">8</span></label>
+    <button id="newArrayBtn" class="primary">New Random Array</button>
+    <label>Custom <input type="text" id="customInput" placeholder="5, 1, 4, 2, 8"> <button id="customBtn">Use It</button></label>
+    <button id="resetBtn">Reset</button>
+  </div>
+  <div id="bars" class="bars"></div>
+  <div class="legend">
+    <span class="chip compare"><span class="dot"></span>Comparing</span>
+    <span class="chip swap"><span class="dot"></span>Swapped</span>
+    <span class="chip sorted"><span class="dot"></span>Sorted</span>
+  </div>
+  <div id="explain" class="explain">Press “One Step” to compare the first two numbers.</div>
+  <div id="stats" class="stats">Pass 1 of 7 · 0 comparisons · 0 swaps</div>
+  <div class="stepControls">
+    <button id="stepBtn" class="primary">One Step</button>
+    <button id="autoBtn">Run All</button>
+    <label>Speed <input type="range" id="speedSlider" min="50" max="800" value="250"> <span id="speedLabel">250 ms</span></label>
+  </div>
+  <div id="doneBanner" class="doneBanner" hidden>Sorted! 🎉</div>
+  <details class="how">
+    <summary>How bubble sort works</summary>
+    <p>Bubble sort walks through the list repeatedly, comparing each pair of neighbouring numbers. When the left number is bigger than the right one, they are swapped — so the largest value “bubbles” up to the end of the list on every pass. After each pass, the last number of that pass is locked into its final position. The whole list is sorted after n − 1 passes, where n is the number of elements. Time complexity: O(n²).</p>
+  </details>
+</div></div>
+<script>
+  const sizeSlider = document.getElementById('sizeSlider');
+  const sizeLabel = document.getElementById('sizeLabel');
+  const newArrayBtn = document.getElementById('newArrayBtn');
+  const customInput = document.getElementById('customInput');
+  const customBtn = document.getElementById('customBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const stepBtn = document.getElementById('stepBtn');
+  const autoBtn = document.getElementById('autoBtn');
+  const speedSlider = document.getElementById('speedSlider');
+  const speedLabel = document.getElementById('speedLabel');
+  const barsEl = document.getElementById('bars');
+  const explainEl = document.getElementById('explain');
+  const statsEl = document.getElementById('stats');
+  const doneBanner = document.getElementById('doneBanner');
+
+  let arr = [];
+  let pass = 0, idx = 0, comparisons = 0, swaps = 0, finished = false;
+  let sortedSet = new Set();
+  let autoRunning = false;
+  let autoTimer = null;
+  let lastSwappedPair = null;
+
+  function randomArray(n) {
+    const out = [];
+    for (let i = 0; i < n; i++) out.push(Math.floor(Math.random() * 30) + 1);
+    return out;
+  }
+
+  function setArray(newArr) {
+    arr = newArr;
+    resetAlgorithm();
+    buildBoxes();
+    render();
+    updateStats();
+  }
+
+  function resetAlgorithm() {
+    pass = 0; idx = 0; comparisons = 0; swaps = 0;
+    sortedSet.clear();
+    autoRunning = false;
+    if (autoTimer) clearTimeout(autoTimer);
+    lastSwappedPair = null;
+    if (arr.length <= 1) {
+      finished = true;
+      if (arr.length === 1) sortedSet.add(0);
+      explainEl.textContent = arr.length === 1 ? "A one-number list is already sorted." : "An empty list needs no sorting.";
+      doneBanner.hidden = false;
+    } else {
+      finished = false;
+      explainEl.textContent = "Press “One Step” to compare the first two numbers.";
+      doneBanner.hidden = true;
+    }
+    autoBtn.textContent = "Run All";
+    autoBtn.disabled = false;
+    stepBtn.disabled = false;
+  }
+
+  function buildBoxes() {
+    barsEl.innerHTML = '';
+    arr.forEach((v) => {
+      const box = document.createElement('div');
+      box.className = 'box';
+      box.textContent = v;
+      barsEl.appendChild(box);
+    });
+  }
+
+  function render() {
+    const boxes = barsEl.children;
+    for (let i = 0; i < arr.length; i++) {
+      const box = boxes[i];
+      box.textContent = arr[i];
+      box.classList.toggle('sorted', sortedSet.has(i));
+      box.classList.toggle('compare', !finished && (i === idx || i === idx + 1));
+      if (lastSwappedPair && (lastSwappedPair[0] === i || lastSwappedPair[1] === i)) {
+        box.classList.add('flash');
+      } else {
+        box.classList.remove('flash');
+      }
+    }
+  }
+
+  function updateStats() {
+    const totalPasses = Math.max(arr.length - 1, 0);
+    if (finished) {
+      statsEl.textContent = `Done · ${comparisons} comparisons · ${swaps} swaps`;
+    } else {
+      statsEl.textContent = `Pass ${pass + 1} of ${totalPasses} · ${comparisons} comparisons · ${swaps} swaps`;
+    }
+  }
+
+  function step() {
+    if (finished) return;
+    const n = arr.length;
+    const i = idx, j = idx + 1;
+    comparisons++;
+    const a = arr[i], b = arr[j];
+    const doSwap = a > b;
+    if (doSwap) {
+      swaps++;
+      const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+      lastSwappedPair = [i, j];
+    } else {
+      lastSwappedPair = null;
+    }
+    const compareMsg = doSwap
+      ? `Comparing ${a} and ${b}: ${a} > ${b}, so they are swapped.`
+      : `Comparing ${a} and ${b}: ${a} ≤ ${b}, already in order — no swap.`;
+    idx++;
+    if (idx === n - 1 - pass) {
+      sortedSet.add(n - 1 - pass);
+      explainEl.textContent = `Pass ${pass + 1} complete — ${arr[n - 1 - pass]} is locked in its final place.`;
+      pass++;
+      idx = 0;
+      if (pass >= n - 1) {
+        finished = true;
+        for (let k = 0; k < n; k++) sortedSet.add(k);
+        explainEl.textContent = "Sorted! Every number sits in its final place.";
+        doneBanner.hidden = false;
+        autoRunning = false;
+        if (autoTimer) clearTimeout(autoTimer);
+        autoBtn.textContent = "Run All";
+        autoBtn.disabled = false;
+        stepBtn.disabled = false;
+      }
+    } else {
+      explainEl.textContent = compareMsg;
+    }
+    render();
+    updateStats();
+  }
+
+  function autoRun() {
+    if (autoRunning || finished) return;
+    autoRunning = true;
+    autoBtn.textContent = "Running…";
+    autoBtn.disabled = true;
+    stepBtn.disabled = true;
+    function tick() {
+      const delay = parseInt(speedSlider.value, 10);
+      step();
+      if (finished) return;
+      autoTimer = setTimeout(tick, delay);
+    }
+    tick();
+  }
+
+  sizeSlider.addEventListener('input', () => {
+    sizeLabel.textContent = sizeSlider.value;
+    setArray(randomArray(Number(sizeSlider.value)));
+  });
+  newArrayBtn.addEventListener('click', () => {
+    setArray(randomArray(Number(sizeSlider.value)));
+  });
+  customBtn.addEventListener('click', () => {
+    const text = customInput.value.trim();
+    if (!text) { explainEl.textContent = "Type some numbers separated by commas."; return; }
+    const parts = text.split(',').map(s => s.trim()).filter(s => s.length > 0);
+    const nums = parts.map(s => Number(s));
+    if (nums.some(n => Number.isNaN(n))) {
+      explainEl.textContent = "Some entries aren’t numbers — check your input.";
+      return;
+    }
+    if (nums.length > 16) {
+      explainEl.textContent = "Keep arrays to 16 numbers or fewer.";
+      return;
+    }
+    setArray(nums);
+  });
+  resetBtn.addEventListener('click', () => {
+    resetAlgorithm();
+    render();
+    updateStats();
+  });
+  stepBtn.addEventListener('click', () => { step(); });
+  autoBtn.addEventListener('click', () => { autoRun(); });
+  speedSlider.addEventListener('input', () => {
+    speedLabel.textContent = speedSlider.value + " ms";
+  });
+
+  setArray(randomArray(Number(sizeSlider.value)));
+</script>
+</body>
+</html>

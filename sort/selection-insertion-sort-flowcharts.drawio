@@ -1,0 +1,183 @@
+<mxfile host="app.diagrams.net" modified="2026-12-15T05:05:00.000Z" agent="Strata" version="24.0.0" type="device">
+  <diagram id="sorts-compare" name="選擇排序 vs 插入排序">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="2000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ================= TITLES ================= -->
+        <mxCell id="title-sel" value="選擇排序法" style="text;html=1;fontSize=20;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="140" y="10" width="200" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="title-ins" value="插入排序法" style="text;html=1;fontSize=20;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="580" y="10" width="200" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- ================= SELECTION SORT (LEFT) ================= -->
+        <mxCell id="sel_start" value="開始" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="185" y="60" width="110" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="sel_read" value="讀入陣列 A[0..N−1]" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="150" y="140" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="sel_i" value="i = 0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="185" y="230" width="110" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="sel_d1" value="i &lt; N − 1 ?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="170" y="310" width="140" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="sel_min" value="min = i" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="185" y="430" width="110" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="sel_j" value="j = i + 1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="185" y="510" width="110" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="sel_d2" value="j &lt; N ?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="170" y="590" width="140" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="sel_d3" value="A[j] &lt; A[min] ?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="165" y="710" width="150" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="sel_setmin" value="min = j" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="185" y="850" width="110" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="sel_jp" value="j = j + 1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="185" y="930" width="110" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="sel_swap" value="交換 A[i] ↔ A[min]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="175" y="1010" width="130" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="sel_ip" value="i = i + 1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="185" y="1090" width="110" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="sel_end" value="輸出已排序的陣列" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="180" y="1170" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="sel_start" target="sel_read"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="sel_read" target="sel_i"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="sel_i" target="sel_d1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" value="是" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="sel_d1" target="sel_min"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5" value="否 — 排序完成" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="sel_d1" target="sel_end"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="60" y="350" /><mxPoint x="60" y="1190" /></Array></mxGeometry></mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="sel_min" target="sel_j"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="sel_j" target="sel_d2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8" value="是" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="sel_d2" target="sel_d3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e9" value="否 — 內圈迴圈結束" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="sel_d2" target="sel_swap"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="400" y="630" /><mxPoint x="400" y="1030" /></Array></mxGeometry></mxCell>
+        <mxCell id="e10" value="是" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="sel_d3" target="sel_setmin"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e11" value="否" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="sel_d3" target="sel_jp"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="90" y="755" /><mxPoint x="90" y="950" /></Array></mxGeometry></mxCell>
+        <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="sel_setmin" target="sel_jp"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="sel_jp" target="sel_d2"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="240" y="990" /><mxPoint x="450" y="990" /><mxPoint x="450" y="630" /></Array></mxGeometry></mxCell>
+        <mxCell id="e14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="sel_swap" target="sel_ip"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="sel_ip" target="sel_d1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="480" y="1110" /><mxPoint x="480" y="350" /></Array></mxGeometry></mxCell>
+
+        <!-- ================= INSERTION SORT (RIGHT) ================= -->
+        <mxCell id="ins_start" value="開始" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="625" y="60" width="110" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ins_read" value="讀入陣列 A[0..N−1]" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="590" y="140" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ins_i" value="i = 1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="625" y="230" width="110" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ins_d1" value="i &lt; N ?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="610" y="310" width="140" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ins_key" value="key = A[i]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="625" y="430" width="110" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ins_j" value="j = i − 1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="625" y="510" width="110" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ins_d2" value="j ≥ 0 且 A[j] &gt; key ?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="600" y="590" width="160" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="ins_shift" value="A[j+1] = A[j]（向右移）" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="610" y="720" width="140" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ins_jm" value="j = j − 1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="625" y="800" width="110" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ins_place" value="A[j+1] = key" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="625" y="880" width="110" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ins_ip" value="i = i + 1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="625" y="960" width="110" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ins_end" value="輸出已排序的陣列" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="620" y="1040" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="f1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="ins_start" target="ins_read"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="ins_read" target="ins_i"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="ins_i" target="ins_d1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f4" value="是" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="ins_d1" target="ins_key"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f5" value="否 — 排序完成" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="ins_d1" target="ins_end"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1000" y="350" /><mxPoint x="1000" y="1060" /></Array></mxGeometry></mxCell>
+        <mxCell id="f6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="ins_key" target="ins_j"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="ins_j" target="ins_d2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f8" value="是 — 向右移" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="ins_d2" target="ins_shift"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f9" value="否 — 找到插入位置" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="ins_d2" target="ins_place"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="520" y="635" /><mxPoint x="520" y="900" /></Array></mxGeometry></mxCell>
+        <mxCell id="f10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="ins_shift" target="ins_jm"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="ins_jm" target="ins_d2"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="850" y="820" /><mxPoint x="850" y="635" /></Array></mxGeometry></mxCell>
+        <mxCell id="f12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="ins_place" target="ins_ip"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="ins_ip" target="ins_d1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="560" y="980" /><mxPoint x="560" y="350" /></Array></mxGeometry></mxCell>
+
+        <!-- ================= COMPARISON TABLE ================= -->
+        <mxCell id="tbl_title" value="比較：選擇排序法 vs 插入排序法" style="text;html=1;fontSize=18;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="140" y="1270" width="700" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- header row -->
+        <mxCell id="th1" value="比較項目" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="140" y="1310" width="200" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="th2" value="選擇排序法" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="340" y="1310" width="260" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="th3" value="插入排序法" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="600" y="1310" width="260" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r1c" value="主要概念" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="140" y="1350" width="200" height="50" as="geometry" /></mxCell>
+        <mxCell id="r1a" value="每一輪從未排序的部分選出最小值，交換到未排序部分的最前面" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="340" y="1350" width="260" height="50" as="geometry" /></mxCell>
+        <mxCell id="r1b" value="依序拿起每個元素，插入左側已排序部分的正確位置" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="600" y="1350" width="260" height="50" as="geometry" /></mxCell>
+
+        <mxCell id="r2c" value="最佳情況" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="140" y="1400" width="200" height="40" as="geometry" /></mxCell>
+        <mxCell id="r2a" value="O(N²) 次比較（即使輸入已排序）" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="340" y="1400" width="260" height="40" as="geometry" /></mxCell>
+        <mxCell id="r2b" value="O(N) — 幾乎不需移動元素（輸入已排序）" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="600" y="1400" width="260" height="40" as="geometry" /></mxCell>
+
+        <mxCell id="r3c" value="平均情況" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="140" y="1440" width="200" height="40" as="geometry" /></mxCell>
+        <mxCell id="r3a" value="O(N²)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="340" y="1440" width="260" height="40" as="geometry" /></mxCell>
+        <mxCell id="r3b" value="O(N²)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="600" y="1440" width="260" height="40" as="geometry" /></mxCell>
+
+        <mxCell id="r4c" value="最壞情況" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="140" y="1480" width="200" height="40" as="geometry" /></mxCell>
+        <mxCell id="r4a" value="O(N²) — 輸入為逆序時" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="340" y="1480" width="260" height="40" as="geometry" /></mxCell>
+        <mxCell id="r4b" value="O(N²) — 輸入為逆序時" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="600" y="1480" width="260" height="40" as="geometry" /></mxCell>
+
+        <mxCell id="r5c" value="資料移動" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="140" y="1520" width="200" height="50" as="geometry" /></mxCell>
+        <mxCell id="r5a" value="最多 N−1 次交換（寫入次數很少）" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="340" y="1520" width="260" height="50" as="geometry" /></mxCell>
+        <mxCell id="r5b" value="向右移時最多 O(N²) 次搬移" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="600" y="1520" width="260" height="50" as="geometry" /></mxCell>
+
+        <mxCell id="r6c" value="空間" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="140" y="1570" width="200" height="40" as="geometry" /></mxCell>
+        <mxCell id="r6a" value="O(1) — 原地排序" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="340" y="1570" width="260" height="40" as="geometry" /></mxCell>
+        <mxCell id="r6b" value="O(1) — 原地排序" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="600" y="1570" width="260" height="40" as="geometry" /></mxCell>
+
+        <mxCell id="r7c" value="是否穩定？" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="140" y="1610" width="200" height="50" as="geometry" /></mxCell>
+        <mxCell id="r7a" value="否 — 交換會改變相等元素的相對順序" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="340" y="1610" width="260" height="50" as="geometry" /></mxCell>
+        <mxCell id="r7b" value="是 — 相等元素保持原有順序" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="600" y="1610" width="260" height="50" as="geometry" /></mxCell>
+
+        <mxCell id="r8c" value="適用時機" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="140" y="1660" width="200" height="50" as="geometry" /></mxCell>
+        <mxCell id="r8a" value="寫入／交換成本高昂、記憶體有限時" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="340" y="1660" width="260" height="50" as="geometry" /></mxCell>
+        <mxCell id="r8b" value="資料量小或近似有序時；Timsort 與 Shell sort 內部皆會使用" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" vertex="1" parent="1"><mxGeometry x="600" y="1660" width="260" height="50" as="geometry" /></mxCell>
+
+        <!-- ================= KEY IDEA CALLOUTS ================= -->
+        <mxCell id="call_sel" value="重點：每一輪以 N−1、N−2、… 次比較找出未排序部分的極小值；比較次數與輸入順序無關。" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;" vertex="1" parent="1">
+          <mxGeometry x="140" y="1750" width="330" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="call_ins" value="重點：已排序部分由左而右逐漸變長；每個新元素一路向左搬移直到找到定位——資料近乎有序時非常快。" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" vertex="1" parent="1">
+          <mxGeometry x="530" y="1750" width="330" height="70" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
