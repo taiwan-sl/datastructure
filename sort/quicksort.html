@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>快速排序法 Quick Sort 互動視覺化</title>
+<style>
+  :root{
+    --bg:#f1f5f9; --card:#ffffff; --ink:#0f172a; --muted:#64748b;
+    --default:#94a3b8; --pivot:#f59e0b; --compare:#3b82f6;
+    --swap:#ef4444; --done:#22c55e; --range:#cbd5e1;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:"Segoe UI","Microsoft JhengHei","Noto Sans TC",sans-serif;
+    background:var(--bg); color:var(--ink); padding:24px 16px;
+  }
+  .wrap{max-width:1080px; margin:0 auto;}
+  h1{font-size:26px; margin-bottom:4px;}
+  .sub{color:var(--muted); margin-bottom:18px; font-size:15px;}
+  .card{
+    background:var(--card); border-radius:14px; padding:20px;
+    box-shadow:0 2px 10px rgba(15,23,42,.08); margin-bottom:16px;
+  }
+  /* ---- 控制區 ---- */
+  .controls{display:flex; flex-wrap:wrap; gap:10px; align-items:center;}
+  button{
+    font-family:inherit; font-size:15px; padding:9px 16px; border:none;
+    border-radius:9px; cursor:pointer; background:#334155; color:#fff;
+    transition:filter .15s;
+  }
+  button:hover{filter:brightness(1.15);}
+  button.primary{background:#2563eb;}
+  button:disabled{opacity:.4; cursor:default;}
+  .ctrl-group{display:flex; align-items:center; gap:8px; font-size:14px; color:var(--muted);}
+  input[type=range]{accent-color:#2563eb; width:130px;}
+  select{font-family:inherit; font-size:14px; padding:6px 8px; border-radius:8px; border:1px solid #cbd5e1;}
+  /* ---- 長條圖 ---- */
+  #chart{
+    display:flex; align-items:flex-end; justify-content:center; gap:8px;
+    height:300px; padding:10px 4px 34px; position:relative;
+  }
+  .bar-wrap{display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;}
+  .bar{
+    width:52px; border-radius:7px 7px 3px 3px; background:var(--default);
+    display:flex; align-items:flex-start; justify-content:center;
+    color:#fff; font-weight:700; font-size:16px; padding-top:5px;
+    transition:height .45s cubic-bezier(.4,0,.2,1), background .25s, transform .15s;
+    position:relative;
+  }
+  .bar.in-range{box-shadow:inset 0 0 0 2px #64748b55;}
+  .bar.pivot{background:var(--pivot);}
+  .bar.compare{background:var(--compare);}
+  .bar.swap{background:var(--swap); transform:scale(1.07);}
+  .bar.done{background:var(--done);}
+  .idx-row{height:20px; margin-top:6px; font-size:12px; color:var(--muted);}
+  .ptr{position:absolute; bottom:-30px; left:50%; transform:translateX(-50%);
+       font-size:13px; font-weight:800; white-space:nowrap;}
+  .ptr.i{color:#2563eb;} .ptr.j{color:#dc2626;} .ptr.p{color:#d97706;}
+  .bar-wrap{position:relative;}
+  /* ---- 比較 / 交換 箭頭 ---- */
+  .flowline{stroke-dasharray:7 6; animation:dashmove .9s linear infinite;}
+  @keyframes dashmove{ to{ stroke-dashoffset:-26; } }
+  /* ---- 圖例 ---- */
+  .legend{display:flex; flex-wrap:wrap; gap:16px; font-size:13.5px; color:#334155; margin-top:8px;}
+  .legend span{display:inline-flex; align-items:center; gap:6px;}
+  .dot{width:14px; height:14px; border-radius:4px; display:inline-block;}
+  /* ---- 說明 & 程式碼 ---- */
+  .stage{display:flex; gap:16px; flex-wrap:wrap;}
+  .stage > div{flex:1; min-width:300px;}
+  #msg{
+    background:#eff6ff; border-left:4px solid #2563eb; border-radius:8px;
+    padding:12px 14px; font-size:15.5px; line-height:1.7; min-height:52px;
+  }
+  #meta{font-size:13.5px; color:var(--muted); margin-top:8px; line-height:1.6;}
+  pre{
+    background:#0f172a; color:#e2e8f0; border-radius:10px; padding:14px 16px;
+    font-size:13.5px; line-height:1.75; overflow-x:auto;
+    font-family:Consolas,"Cascadia Mono",monospace;
+  }
+  .hl{background:#1d4ed8; border-radius:4px; padding:0 4px; color:#fff;}
+  .progress-row{display:flex; align-items:center; gap:12px; margin-top:14px;}
+  #progress{flex:1; height:8px; background:#e2e8f0; border-radius:4px; overflow:hidden;}
+  #progress > div{height:100%; width:0; background:#2563eb; transition:width .2s;}
+  #stepcount{font-size:13px; color:var(--muted); white-space:nowrap;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>快速排序法(Quick Sort)互動視覺化</h1>
+  <p class="sub">Lomuto 切分法版本:選擇「基準數(pivot)」→ 把較小的數換到左側 → 遞迴處理左右兩區。按「▶ 自動播放」或「下一步」逐步觀察。</p>
+
+  <div class="card">
+    <div class="controls">
+      <button id="btnShuffle" class="primary">🔀 產生新陣列</button>
+      <button id="btnBack">⏮ 上一步</button>
+      <button id="btnPlay" class="primary">▶ 自動播放</button>
+      <button id="btnStep">下一步 ⏭</button>
+      <div class="ctrl-group">
+        <label for="size">長度</label>
+        <input type="range" id="size" min="5" max="14" value="9">
+        <span id="sizeLabel">9</span>
+      </div>
+      <div class="ctrl-group">
+        <label for="speed">速度</label>
+        <input type="range" id="speed" min="1" max="10" value="6">
+        <span id="speedLabel">中</span>
+      </div>
+      <div class="ctrl-group">
+        <label for="preset">範例</label>
+        <select id="preset">
+          <option value="random">隨機</option>
+          <option value="nearly">近乎排序好的</option>
+          <option value="reverse">逆序</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="chart"></div>
+
+    <div class="legend">
+      <span><i class="dot" style="background:var(--default)"></i>未處理</span>
+      <span><i class="dot" style="background:var(--range)"></i>目前遞迴處理範圍</span>
+      <span><i class="dot" style="background:var(--pivot)"></i>基準數 pivot</span>
+      <span><i class="dot" style="background:var(--compare)"></i>正在比較 A[j]</span>
+      <span><i class="dot" style="background:var(--swap)"></i>剛剛交換</span>
+      <span><i class="dot" style="background:var(--done)"></i>已定位(就緒)</span>
+    </div>
+
+    <div class="progress-row">
+      <div id="progress"><div></div></div>
+      <span id="stepcount"></span>
+    </div>
+  </div>
+
+  <div class="card stage">
+    <div>
+      <div id="msg">按「▶ 自動播放」或「下一步 ⏭」開始。</div>
+      <div id="meta"></div>
+    </div>
+    <div>
+      <pre id="code"></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+// ---------- 全局狀態 ----------
+let arr = [];          // 目前顯示的陣列
+let states = [];       // 預先算好的所有步驟快照
+let stepIdx = -1;      // 目前步驟
+let timer = null;      // 自動播放計時器
+let swapping = false;  // 是否正在播放交換動畫
+
+const CODE_LINES = [
+  "quicksort(A, lo, hi):",
+  "  if lo >= hi: return            // 區間剩 0~1 個元素",
+  "  p = partition(A, lo, hi)",
+  "  quicksort(A, lo, p - 1)",
+  "  quicksort(A, p + 1, hi)",
+  "partition(A, lo, hi):",
+  "  pivot = A[hi]                  // 選最右邊元素為基準",
+  "  i = lo - 1",
+  "  for j = lo to hi - 1:",
+  "    if A[j] < pivot:",
+  "      i = i + 1; swap A[i], A[j]",
+  "  swap A[i+1], A[hi]             // 基準歸位",
+  "  return i + 1"
+];
+
+// ---------- 產生陣列 ----------
+function makeArray(size, mode){
+  let a = [];
+  if(mode === "nearly"){
+    a = Array.from({length:size}, (_,k)=>k+1);
+    // 隨機交換兩對,製造「近乎排序好」
+    for(let t=0;t<2;t++){
+      const x = Math.floor(Math.random()*(size-1));
+      [a[x], a[x+1]] = [a[x+1], a[x]];
+    }
+  }else if(mode === "reverse"){
+    a = Array.from({length:size}, (_,k)=>size-k);
+  }else{
+    for(let k=0;k<size;k++) a.push(Math.floor(Math.random()*25)+3);
+  }
+  return a;
+}
+
+// ---------- 演算法:逐步產生快照 ----------
+function buildStates(source){
+  const a = source.slice();
+  const states = [];
+  const done = new Set();          // 已定位(綠色)的位置
+  let ctx = {lo:0, hi:a.length-1, depth:0};
+  let pivot = -1, pi = -1, jIdx = -1;
+
+  function snap(line, msg, swapPair){
+    states.push({
+      arr: a.slice(), pivot, pi,
+      i: pi < 0 ? -1 : (snap._i ?? -1), j: jIdx,
+      line, msg, done:[...done],
+      lo: ctx.lo, hi: ctx.hi, depth: ctx.depth,
+      swap: swapPair || null
+    });
+  }
+
+  function qs(lo, hi, depth){
+    ctx = {lo, hi, depth};
+    if(lo >= hi){
+      if(lo === hi && lo >= 0 && lo < a.length){
+        snap(2, `區間 [${lo}, ${hi}] 只剩一個元素,已經定位完成。`, null);
+      }else{
+        snap(2, `區間 [${lo}, ${hi}] 為空(左邊界 ≥ 右邊界),直接返回,不用做任何事。`, null);
+      }
+      return;
+    }
+    snap(1, `開始處理區間 [${lo}, ${hi}](第 ${depth+1} 層遞迴):先切分、再分別處理左右兩半。`, null);
+
+    // ---- partition ----
+    pi = hi; pivot = a[hi];
+    snap(6, `選擇基準數 pivot = A[${hi}] = ${pivot}。目標:把比它小的放左邊、大的放右邊。`, null);
+    let i = lo - 1;
+    snap._i = i;
+    snap(7, `初始化指標 i = ${i}(位於區間左緣外),代表「小於基準的區域」目前為空。`, null);
+
+    for(let j = lo; j <= hi - 1; j++){
+      jIdx = j;
+      const lt = a[j] < pivot;
+      snap(9, `比較 A[${j}] = ${a[j]} 與 pivot = ${pivot}:${a[j]} ${lt ? "＜" : "≥"} ${pivot},${lt ? "較小!要放到左側。" : "不小於基準,保持原位,指標 j 往右移。"}`, null);
+      jIdx = -1;
+      if(lt){
+        i++;
+        snap._i = i;
+        if(i !== j){
+          [a[i], a[j]] = [a[j], a[i]];
+          snap(10, `i 移到 ${i},交換 A[${i}] 與 A[${j}](${a[i]} ↔ ${a[j]}):較小的元素換到左側「小於基準區」。`, [i, j]);
+        }else{
+          snap(10, `i 移到 ${i},恰好與 j 相同,不需要交換。`, null);
+        }
+      }
+    }
+
+    // 基準歸位
+    const p = i + 1;
+    if(p !== hi){
+      [a[p], a[hi]] = [a[hi], a[p]];
+    }
+    snap._i = p;
+    done.add(p);
+    snap(11, `把基準數 ${pivot} 放到正確位置 ${p}:它左邊全部較小、右邊全部較大。基準完成!`, [p, hi]);
+
+    // ---- 遞迴 ----
+    qs(lo, p - 1, depth + 1);
+    qs(p + 1, hi, depth + 1);
+  }
+
+  qs(0, a.length - 1, 0);
+  snap(-1, "🎉 排序完成!所有元素都已到達最終位置。快速排序平均時間複雜度為 O(n log n)。", null);
+  return states;
+}
+
+// ---------- 渲染 ----------
+const chart = document.getElementById("chart");
+const msgEl = document.getElementById("msg");
+const metaEl = document.getElementById("meta");
+const codeEl = document.getElementById("code");
+
+function render(idx, animate=false){
+  const st = states[idx];
+  const n = arr.length;
+  chart.innerHTML = "";
+
+  if(!st){
+    // 尚未開始:顯示原始陣列
+    arr.forEach((v,k)=>{
+      const w = document.createElement("div"); w.className = "bar-wrap";
+      const b = document.createElement("div"); b.className = "bar";
+      b.style.height = (v/28*100)+"%"; b.textContent = v;
+      const ix = document.createElement("div"); ix.className = "idx-row"; ix.textContent = k;
+      w.append(b, ix); chart.appendChild(w);
+    });
+    codeEl.innerHTML = CODE_LINES.map(l=>esc(l)).join("\n");
+    msgEl.textContent = "按「▶ 自動播放」或「下一步 ⏭」開始。";
+    metaEl.textContent = "";
+    updateProgress();
+    return;
+  }
+
+  // 交換動畫:先顯示「交換前」的值,再讓兩根長條飛到定位
+  const vals = (st.swap && animate) ? preSwap(st.arr, st.swap) : st.arr;
+  vals.forEach((v,k)=>{
+    const w = document.createElement("div"); w.className = "bar-wrap";
+    const b = document.createElement("div"); b.className = "bar";
+    b.style.height = (v/28*100)+"%";
+    b.textContent = v;
+
+    // 顏色優先序:swap > done > compare/pivot > 範圍內 > 範圍外
+    if(st.swap && (k===st.swap[0] || k===st.swap[1])) b.classList.add("swap");
+    else if(st.done.includes(k)) b.classList.add("done");
+    else if(k===st.pi && k!==st.j) b.classList.add("pivot");
+    else if(k===st.j) b.classList.add("compare");
+    else if(k>=st.lo && k<=st.hi) b.classList.add("in-range");
+
+    const ix = document.createElement("div"); ix.className = "idx-row"; ix.textContent = k;
+
+    // 指標標記
+    const ptrs = [];
+    if(k===st.pi && st.line>=6) ptrs.push('<span class="ptr p" style="bottom:-28px">▲pivot</span>');
+    if(k===st.i && st.line>=7 && st.line<=11) ptrs.push('<span class="ptr i">▲i</span>');
+    if(k===st.j && st.line===9) ptrs.push('<span class="ptr j">▲j</span>');
+    if(ptrs.length) b.insertAdjacentHTML("beforeend", ptrs.join(""));
+
+    w.append(b, ix); chart.appendChild(w);
+  });
+
+  msgEl.textContent = st.msg;
+  metaEl.innerHTML =
+    `目前遞迴範圍:[${st.lo}, ${st.hi}]|遞迴深度:${st.depth+1}|` +
+    `已定位 ${st.done.length} / ${n} 個元素`;
+  renderCode(st.line);
+  updateProgress();
+
+  // 比較步驟:畫出 A[j] → pivot 的弧形箭頭
+  if(st.j >= 0 && st.line === 9){ drawCompareArrow(st); }
+  // 交換步驟(單步前進時):先停在前一個畫面,再播飛行動畫
+  if(st.swap && animate){ runSwapAnim(st, idx); }
+}
+
+// ---------- 箭頭與交換動畫 ----------
+function preSwap(a, pair){
+  const c = a.slice();
+  [c[pair[0]], c[pair[1]]] = [c[pair[1]], c[pair[0]]];
+  return c;
+}
+
+function overlaySvg(){
+  let ov = document.getElementById("overlay");
+  if(!ov){
+    ov = document.createElement("div");
+    ov.id = "overlay";
+    ov.style.cssText = "position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:5;";
+    chart.appendChild(ov);
+  }
+  return ov;
+}
+
+// 長條頂端中心座標(相對於 chart)
+function barTop(el){
+  const cr = chart.getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width/2 - cr.left, y: r.top - cr.top };
+}
+
+// 二次貝茲弧線,回傳路徑與中點(放標籤用)
+function arc(x1,y1,x2,y2,lift){
+  const cx=(x1+x2)/2, cy=Math.min(y1,y2)-lift;
+  return { d:`M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`,
+           lx:0.25*x1+0.5*cx+0.5*x2, ly:0.25*y1+0.5*cy+0.5*y2 };
+}
+
+const SVG_OPEN = '<svg width="100%" height="100%" style="position:absolute;inset:0;overflow:visible">';
+
+// 比較中:A[j] → pivot 的弧形箭頭,標出 ＜ / ≥ 與結果提示
+function drawCompareArrow(st){
+  const bars = chart.querySelectorAll(".bar");
+  if(st.j<0 || st.pi<0 || !bars[st.j] || !bars[st.pi]) return;
+  const p1 = barTop(bars[st.j]);
+  const p2 = barTop(bars[st.pi]);
+  const a = arc(p1.x, p1.y-8, p2.x, p2.y-8, Math.min(72, 30 + Math.abs(p1.x-p2.x)*0.12));
+  const less = st.arr[st.j] < st.pivot;
+  const sym = less ? "＜" : "≥";
+  const color = less ? "#16a34a" : "#dc2626";
+  overlaySvg().innerHTML = SVG_OPEN + `
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="${color}"/>
+      </marker>
+    </defs>
+    <path class="flowline" d="${a.d}" fill="none" stroke="${color}" stroke-width="2.5" marker-end="url(#ah)"/>
+    <text x="${a.lx}" y="${a.ly-6}" text-anchor="middle" font-size="15" font-weight="800"
+          fill="${color}" stroke="#ffffff" stroke-width="4" paint-order="stroke">A[${st.j}] ${sym} ${st.pivot}${less?" → 換到左側":" → 留在右側"}</text>
+  </svg>`;
+}
+
+// 交換時:雙向弧線提示「兩元素對調」
+function drawSwapArc(p1, p2){
+  const a = arc(p1.x, p1.y-8, p2.x, p2.y-8, Math.min(80, 36 + Math.abs(p1.x-p2.x)*0.1));
+  overlaySvg().innerHTML = SVG_OPEN + `
+    <defs>
+      <marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="#7c3aed"/>
+      </marker>
+    </defs>
+    <path class="flowline" d="${a.d}" fill="none" stroke="#7c3aed" stroke-width="2.5"
+          marker-start="url(#ah2)" marker-end="url(#ah2)"/>
+    <text x="${a.lx}" y="${a.ly-6}" text-anchor="middle" font-size="14" font-weight="800"
+          fill="#7c3aed" stroke="#ffffff" stroke-width="4" paint-order="stroke">交換 ⇄</text>
+  </svg>`;
+}
+
+// 交換動畫:兩根長條沿弧線飛到對方位置,高度與數字同步過渡
+function runSwapAnim(st, idx){
+  swapping = true;
+  const [i,j] = st.swap;
+  const bars = [...chart.querySelectorAll(".bar")];
+  if(!bars[i] || !bars[j]){ swapping = false; render(idx, false); return; }
+  const p1 = barTop(bars[i]);
+  const p2 = barTop(bars[j]);
+  const dx = p2.x - p1.x;
+  drawSwapArc(p1, p2);
+  const D = 550;
+  const opts = { duration:D, easing:"cubic-bezier(.45,.05,.35,1)" };
+  bars[i].animate([
+    { transform:"translate(0,0)" },
+    { transform:`translate(${dx*0.5}px,-26px)`, offset:0.5 },
+    { transform:`translate(${dx}px,0)` }
+  ], opts);
+  bars[j].animate([
+    { transform:"translate(0,0)" },
+    { transform:`translate(${-dx*0.5}px,-26px)`, offset:0.5 },
+    { transform:`translate(${-dx}px,0)` }
+  ], opts);
+  // 高度與數字過渡到「交換後」的值
+  bars[i].style.transition = `height ${D}ms cubic-bezier(.45,.05,.35,1), background .25s`;
+  bars[j].style.transition = bars[i].style.transition;
+  bars[i].style.height = (st.arr[i]/28*100)+"%";
+  bars[j].style.height = (st.arr[j]/28*100)+"%";
+  bars[i].textContent = st.arr[i];
+  bars[j].textContent = st.arr[j];
+  setTimeout(()=>{
+    swapping = false;
+    render(idx, false);   // 動畫結束,還原為最終靜態畫面(紅色高亮)
+  }, D + 40);
+}
+
+function renderCode(line){
+  codeEl.innerHTML = CODE_LINES.map((l,k)=>{
+    const s = esc(l);
+    return (k+1===line) ? `<span class="hl">${s}</span>` : s;
+  }).join("\n");
+}
+
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function updateProgress(){
+  const total = states.length - 1;
+  const pct = stepIdx < 0 ? 0 : Math.round(stepIdx/total*100);
+  document.querySelector("#progress > div").style.width = pct + "%";
+  document.getElementById("stepcount").textContent =
+    stepIdx < 0 ? `共 ${total} 步` : `步驟 ${stepIdx+1} / ${total}`;
+  document.getElementById("btnBack").disabled = stepIdx < 0;
+  document.getElementById("btnStep").disabled = stepIdx >= states.length - 1;
+}
+
+// ---------- 控制 ----------
+function stopPlay(){
+  if(timer){ clearInterval(timer); timer = null; }
+  document.getElementById("btnPlay").textContent = "▶ 自動播放";
+}
+
+function stepFwd(){
+  if(swapping) return;               // 交換動畫播放中,先不前進
+  if(stepIdx >= states.length - 1){ stopPlay(); return; }
+  stepIdx++;
+  render(stepIdx, true);
+  if(stepIdx >= states.length - 1) stopPlay();
+}
+
+function stepBack(){
+  if(stepIdx < 0) return;
+  stopPlay();
+  swapping = false;
+  stepIdx--;
+  render(stepIdx);
+}
+
+function play(){
+  if(timer){ stopPlay(); return; }
+  if(stepIdx >= states.length - 1){ stepIdx = -1; }
+  swapping = false;
+  const ms = 1600 - parseInt(document.getElementById("speed").value)*150; // 快~慢
+  document.getElementById("btnPlay").textContent = "⏸ 暫停";
+  stepFwd();
+  timer = setInterval(stepFwd, ms);
+}
+
+function newArray(){
+  stopPlay();
+  swapping = false;
+  const size = parseInt(document.getElementById("size").value);
+  const mode = document.getElementById("preset").value;
+  arr = makeArray(size, mode);
+  states = buildStates(arr);
+  stepIdx = -1;
+  render(-1);
+}
+
+document.getElementById("btnPlay").addEventListener("click", play);
+document.getElementById("btnStep").addEventListener("click", ()=>{ stopPlay(); stepFwd(); });
+document.getElementById("btnBack").addEventListener("click", stepBack);
+document.getElementById("btnShuffle").addEventListener("click", newArray);
+document.getElementById("preset").addEventListener("change", newArray);
+document.getElementById("size").addEventListener("input", e=>{
+  document.getElementById("sizeLabel").textContent = e.target.value;
+  newArray();
+});
+document.getElementById("speed").addEventListener("input", e=>{
+  const v = parseInt(e.target.value);
+  document.getElementById("speedLabel").textContent =
+    v<=3?"慢":v<=7?"中":"快";
+  if(timer){ stopPlay(); play(); }
+});
+
+// 鍵盤操作:空白鍵播放/暫停、左右方向鍵單步
+document.addEventListener("keydown", e=>{
+  if(e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  if(e.code === "Space"){ e.preventDefault(); play(); }
+  if(e.code === "ArrowRight"){ stopPlay(); stepFwd(); }
+  if(e.code === "ArrowLeft"){ stepBack(); }
+});
+
+// 視窗大小改變時重繪,讓箭頭對準長條
+window.addEventListener("resize", ()=>render(stepIdx));
+
+// 初始化
+newArray();
+</script>
+</body>
+</html>
